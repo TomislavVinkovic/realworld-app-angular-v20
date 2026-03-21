@@ -15,7 +15,7 @@ export class UserService {
     );
   }
   updateUser(formData: FormData) {
-    return this.api.post<UserResponse>(`/user`, formData).pipe(
+    return this.api.put<UserResponse>(`/user`, formData).pipe(
       map(response => response.user)
     );
   }

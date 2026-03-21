@@ -107,6 +107,25 @@ export class Home implements OnInit {
       ).subscribe();
   }
   
-  // toggleFavorite remains the same...
-  toggleFavorite(article: Article) { /* ... */ }
+  toggleFavorite(article: Article) {
+    const isFavorited = article.favorited;
+    const originalCount = article.favoritesCount!;
+    const newCount = isFavorited ? article.favoritesCount! - 1 : article.favoritesCount! + 1;
+
+    const request$ = isFavorited
+      ? this.articleService.unfavorite(article.slug!)
+      : this.articleService.favorite(article.slug!);
+
+    article.favorited = !isFavorited;
+    article.favoritesCount = newCount;
+
+    request$.subscribe({
+      error: (err) => {
+        article.favorited = isFavorited;
+        article.favoritesCount = originalCount;
+        this.articles.set(this.articles().map(a => a.slug === article.slug ? article : a));
+        console.log(err);
+      }
+    });
+  }
 }

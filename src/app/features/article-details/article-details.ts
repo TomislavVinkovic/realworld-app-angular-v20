@@ -103,6 +103,7 @@ export class ArticleDetails implements OnInit {
     request$.subscribe({
       error: (err) => {
         this.article.update(a => a ? { ...a, favorited: isFavorited, favoritesCount: newCount } : null);
+        console.log(err);
       }
     });
   }

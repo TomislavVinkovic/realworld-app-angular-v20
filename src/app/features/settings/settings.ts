@@ -68,11 +68,11 @@ export class Settings implements OnInit {
     const formData = new FormData();
     const formValue = this.userForm.getRawValue();
 
-    formData.append('user[email]', formValue.email);
-    formData.append('user[bio]', formValue.bio);
+    formData.append('user.email', formValue.email);
+    formData.append('user.bio', formValue.bio);
 
     if (this.selectedFile) {
-      formData.append('user[image]', this.selectedFile);
+      formData.append('user.image', this.selectedFile);
     }
 
     this.userService.updateUser(formData).subscribe({

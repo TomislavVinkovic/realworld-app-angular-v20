@@ -9,7 +9,6 @@ import { Observable, tap } from 'rxjs';
 })
 export class AuthService {
   private readonly api = inject(ApiService);
-  private readonly router = inject(Router);
 
   readonly currentUser = signal<User | null>(null);
 
@@ -24,7 +23,7 @@ export class AuthService {
   }
 
   login(credentials: LoginCredentials) : Observable<UserResponse> {
-    return this.api.post<UserResponse>('/users/login', {user: credentials})
+    return this.api.post<UserResponse>('/user/login', {user: credentials})
       .pipe(
         tap(
           res => this.setAuth(res.user)
@@ -32,7 +31,7 @@ export class AuthService {
       );
   }
   register(credentials: RegisterCredentials) : Observable<UserResponse> {
-    return this.api.post<UserResponse>('/users/', {user: credentials})
+    return this.api.post<UserResponse>('/user', {user: credentials})
       .pipe(
         tap(
           res => this.setAuth(res.user)
@@ -47,14 +46,18 @@ export class AuthService {
     );
   }
   refreshUser(): void {
-    this.api.get<UserResponse>('/user').subscribe({
-      next: (res) => this.currentUser.set(res.user),
+    const accessToken = localStorage.getItem("jwtToken");
+    const refreshToken = localStorage.getItem("refreshToken");
+    const refreshRequest = { accessToken, refreshToken } as UserRefreshRequest;
+    this.api.post<UserResponse>('/user/refresh', refreshRequest).subscribe({
+      next: (res) => this.setAuth(res.user),
       error: () => this.purgeAuth() // Token invalid/expired
     });
   }
 
   private setAuth(user: User) : void {
     localStorage.setItem('jwtToken', user.token);
+    localStorage.setItem('refreshToken', user.refreshToken!);
     this.currentUser.set(user);
   }
 
@@ -75,4 +78,8 @@ interface RegisterCredentials {
 }
 interface UserResponse {
   user: User;
+}
+interface UserRefreshRequest {
+  accessToken: string;
+  refreshToken: string;
 }
